@@ -376,7 +376,7 @@ class Site:
 <div class="project-desc">{desc}</div>
 {sub("screenshots")}{shots}{extra}
 </div>"""
-        body = (self.prompt(f"python {p['file']}") + '<a class="link sm" href="/projects/">← cd ..</a>'
+        body = (self.prompt(f"python {p['file']}" if p["file"].endswith(".py") else f"./{p['slug']}") + '<a class="link sm" href="/projects/">← cd ..</a>'
                 + self.window(p["file"], inner, style="margin-top:1rem"))
         return self.layout(f"{p['title']} — {self.profile['name']}", "projects", body, p["summary"])
 
