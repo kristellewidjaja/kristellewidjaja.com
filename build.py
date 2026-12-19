@@ -356,14 +356,12 @@ class Site:
     def page_project(self, p):
         badge = f'<p class="badge" style="margin-top:.75rem">★ {e(p["badge"])}</p>' if p.get("badge") else ""
         desc = "".join(f"<p>{md_inline(d)}</p>" for d in p["description"])
-        if p["screenshots"]:
-            shots = '<div class="grid sm-2 shots">' + "".join(
-                f'<img src="/img/{s["file"]}" alt="{e(s["alt"])}" loading="lazy">' for s in p["screenshots"]) + "</div>"
-        else:
-            shots = '<div class="placeholder-box">screenshots coming soon</div>'
-
         def sub(t):
             return f'<h2 class="h2-sub"><span class="primary">## </span>{t}</h2>'
+
+        shots = (sub("screenshots") + '<div class="grid sm-2 shots">' + "".join(
+            f'<img src="/img/{s["file"]}" alt="{e(s["alt"])}" loading="lazy">' for s in p["screenshots"])
+            + "</div>") if p["screenshots"] else ""
 
         extra = (sub("what I built") + self.bullets(p["built"]) if p["built"] else "") + \
                 (sub("what I learned") + self.bullets(p["learned"]) if p["learned"] else "")
@@ -374,7 +372,7 @@ class Site:
 <div style="margin-top:1rem">{self.tags(p['stack'])}</div>
 <div class="project-links">{self.arrow_links(p['links'])}</div>
 <div class="project-desc">{desc}</div>
-{sub("screenshots")}{shots}{extra}
+{shots}{extra}
 </div>"""
         body = (self.prompt(f"python {p['file']}" if p["file"].endswith(".py") else f"./{p['slug']}") + '<a class="link sm" href="/projects/">← cd ..</a>'
                 + self.window(p["file"], inner, style="margin-top:1rem"))
