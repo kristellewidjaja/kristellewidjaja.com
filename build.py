@@ -131,6 +131,8 @@ def load_posts():
             for line in front.strip().splitlines():
                 key, _, value = line.partition(":")
                 meta[key.strip().lower()] = value.strip()
+        if meta.get("hidden", "").lower() in ("true", "yes"):
+            continue
         date = meta.get("date", "")
         posts.append({
             "slug": path.stem,
@@ -300,6 +302,9 @@ class Site:
         latest = [x for x in self.posts if x["date"]][:2]
         posts = "".join(f'<li><span class="mono xs muted">{x["date"]}</span><a href="/blog/{x["slug"]}/">{e(x["title"])}</a>'
                         f'<p class="sm muted">{e(x["summary"])}</p></li>' for x in latest)
+        latest_html = (self.h2("latest posts") + f'\n<ul class="posts-mini">{posts}</ul>\n'
+                       '<a class="link sm" style="display:inline-block;margin-top:1rem" href="/blog/">→ read more in blog.md</a>'
+                       ) if latest else ""
         edu = p["education"]
         name = e(p["name"])
         inner = f"""<div class="window-body">
@@ -335,9 +340,7 @@ class Site:
 {self.h2("featured projects")}
 <div class="grid md-2">{featured}</div>
 <a class="link sm" style="display:inline-block;margin-top:1rem" href="/projects/">→ see all in projects.py</a>
-{self.h2("latest posts")}
-<ul class="posts-mini">{posts}</ul>
-<a class="link sm" style="display:inline-block;margin-top:1rem" href="/blog/">→ read more in blog.md</a>
+{latest_html}
 {self.h2("contact")}
 <p>Say hi: <a href="mailto:{p['email']}" class="link">{p['email']}</a> or <a href="{p['linkedin']}" target="_blank" rel="noreferrer" class="link">LinkedIn</a>.</p>
 </div>"""
@@ -432,8 +435,9 @@ class Site:
 <p class="maxw muted" style="margin-top:.5rem">{e(p['summary'])}</p>
 <div style="margin-top:.75rem">{self.tags(p['tags'], '#')}</div></li>""" for p in self.posts)
         body = (self.prompt("cat blog.md") + '<h1 class="h1"><span class="primary">#</span> blog</h1>'
-                + self.filter_bar("Filter posts by tag", all_tags, ".post-item", "#")
-                + f'<ul class="post-list divided">{items}</ul>')
+                + (self.filter_bar("Filter posts by tag", all_tags, ".post-item", "#")
+                   + f'<ul class="post-list divided">{items}</ul>' if self.posts
+                   else '<p class="muted">No posts yet. Check back soon.</p>'))
         return self.layout(f"Blog — {self.profile['name']}", "blog", body)
 
     def page_post(self, i, p):
