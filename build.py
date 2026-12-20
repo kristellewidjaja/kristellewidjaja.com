@@ -180,6 +180,7 @@ class Site:
         self.experience = load_json("experience.json")
         self.awards = load_json("awards.json")
         self.posts = load_posts()
+        self.path = None  # path of the page being rendered, for its canonical URL
 
     # ---------- shared pieces ----------
     def layout(self, title, section, body, description=None, code=False):
@@ -187,7 +188,10 @@ class Site:
         description = description or p["site_description"]
         active = ' class="active" aria-current="page"'
         links = "".join(f'<li><a href="{href}"{active if key == section else ""}>{label}</a></li>'
-                        for label, href, key in NAV)
+                        for label, href, key in NAV if key != "blog" or self.posts)
+        url = f'{p["url"]}/{self.path}' if self.path is not None else None
+        url_tags = (f'<link rel="canonical" href="{url}">\n<meta property="og:url" content="{url}">\n'
+                    if url else "")
         hljs = (f'<script src="{HLJS}"></script><script>hljs.highlightAll()</script>\n' if code else "")
         return f"""<!DOCTYPE html>
 <html lang="en">
@@ -200,7 +204,12 @@ class Site:
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(description)}">
 <meta property="og:type" content="website">
-<meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="{e(p['name'])}">
+<meta property="og:image" content="{p['url']}/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(p['name'])}: {e(p['tagline'])}">
+{url_tags}<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -276,11 +285,11 @@ class Site:
             for v in values)
         return f'<div class="filters" role="group" aria-label="{label}" data-filter-group="{target}">{btns}</div>'
 
-    def project_card(self, p):
+    def project_card(self, p, h="h3"):
         badge = f'<span class="badge">★ {e(p["badge"])}</span>' if p.get("badge") else ""
         links = f'<div class="links">{self.arrow_links(p["card_links"])}</div>' if p.get("card_links") else ""
         inner = f"""<div class="body">
-  <div class="head"><h3><a href="/projects/{p['slug']}/">{e(p['title'])}</a></h3><span class="mono xs muted">{e(p['dates'])}</span></div>
+  <div class="head"><{h}><a href="/projects/{p['slug']}/">{e(p['title'])}</a></{h}><span class="mono xs muted">{e(p['dates'])}</span></div>
   {badge}<p class="summary">{e(p['summary'])}</p>
   {self.tags(p['stack'])}{links}
 </div>"""
@@ -352,7 +361,7 @@ class Site:
         body = (self.prompt("ls projects") + '<h1 class="h1"><span class="primary">#</span> projects</h1>'
                 + self.filter_bar("Filter projects", self.categories, ".project")
                 + '<div class="grid md-2 gap-5" style="margin-top:2rem">'
-                + "".join(self.project_card(p) for p in self.projects) + "</div>")
+                + "".join(self.project_card(p, "h2") for p in self.projects) + "</div>")
         return self.layout(f"Projects — {self.profile['name']}", "projects", body)
 
     def page_project(self, p):
@@ -483,18 +492,31 @@ class Site:
         if OUT.exists():
             shutil.rmtree(OUT)
         shutil.copytree(ROOT / "static", OUT)
-        pages = {"": self.page_home(), "projects": self.page_projects(),
-                 "experience": self.page_experience(), "experience/team-tech": self.page_team_tech(),
-                 "awards": self.page_awards(), "blog": self.page_blog()}
+        # paths are relative to the site root; "" is the home page, and each one ends in "/" when set
+        pages = {"": self.page_home, "projects/": self.page_projects,
+                 "experience/": self.page_experience, "awards/": self.page_awards}
+        if not self.experience["team_tech"].get("hidden"):
+            pages["experience/team-tech/"] = self.page_team_tech
+        if self.posts:
+            pages["blog/"] = self.page_blog
         for p in self.projects:
-            pages[f"projects/{p['slug']}"] = self.page_project(p)
+            pages[f"projects/{p['slug']}/"] = lambda p=p: self.page_project(p)
         for i, p in enumerate(self.posts):
-            pages[f"blog/{p['slug']}"] = self.page_post(i, p)
-        for path, content in pages.items():
+            pages[f"blog/{p['slug']}/"] = lambda i=i, p=p: self.page_post(i, p)
+        for path, render in pages.items():
+            self.path = path
             f = OUT / path / "index.html"
             f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_text(content, encoding="utf-8")
+            f.write_text(render(), encoding="utf-8")
+        self.path = None
         (OUT / "404.html").write_text(self.page_404(), encoding="utf-8")
+
+        base = self.profile["url"]
+        urls = "".join(f"  <url><loc>{base}/{path}</loc></url>\n" for path in pages)
+        (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+                                         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                         f"{urls}</urlset>\n", encoding="utf-8")
+        (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base}/sitemap.xml\n", encoding="utf-8")
         print(f"Built {len(pages) + 1} pages into {OUT}")
 
 

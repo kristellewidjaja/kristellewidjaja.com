@@ -15,7 +15,10 @@
             "Building automated evaluation across 60 deployment topologies and a 50 prompt adversarial safety suite, and coauthoring a CSET '26 paper on the findings"
           ],
           "links": [
-            { "text": "USC ISI REU program", "url": "https://reu.isi.edu/about/index.html" }
+            {
+              "text": "USC ISI REU program",
+              "url": "https://reu.isi.edu/about/index.html"
+            }
           ]
         },
         {
@@ -61,8 +64,10 @@
             "Oversees a year long multidisciplinary engineering project from scoping through final presentation"
           ],
           "links": [
-            { "text": "SWE Illinois Team Tech", "url": "https://sites.swe.org/illinoisurbana-champaignuniversityof/team-tech/" },
-            { "text": "Team Tech projects · Co-Director & previous Subteam Lead", "url": "/experience/team-tech/" }
+            {
+              "text": "SWE Illinois Team Tech",
+              "url": "https://sites.swe.org/illinoisurbana-champaignuniversityof/team-tech/"
+            }
           ]
         },
         {
@@ -87,12 +92,25 @@
       ]
     }
   ],
-
   "team_tech": {
-    "link": { "text": "SWE Illinois Team Tech", "url": "https://sites.swe.org/illinoisurbana-champaignuniversityof/team-tech/" },
+    "link": {
+      "text": "SWE Illinois Team Tech",
+      "url": "https://sites.swe.org/illinoisurbana-champaignuniversityof/team-tech/"
+    },
     "projects": [
-      { "id": "current", "title": "This year's project", "role": "Co-Director", "details": "Project details coming soon." },
-      { "id": "previous", "title": "Last year's project", "role": "Subteam Lead", "details": "Project details coming soon." }
-    ]
+      {
+        "id": "current",
+        "title": "This year's project",
+        "role": "Co-Director",
+        "details": "Project details coming soon."
+      },
+      {
+        "id": "previous",
+        "title": "Last year's project",
+        "role": "Subteam Lead",
+        "details": "Project details coming soon."
+      }
+    ],
+    "hidden": true
   }
 }

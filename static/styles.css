@@ -209,9 +209,9 @@ main.container { min-height: 70vh; padding-top: 2.5rem; }
 .project:hover .window { border-color: var(--primary); }
 .project .body { padding: 1.25rem; display: flex; height: 100%; flex-direction: column; gap: .75rem; }
 .project .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
-.project h3 { font-family: var(--font-mono); font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; }
-.project h3 a::after { content: ""; position: absolute; inset: 0; }
-.project h3 a:hover { color: var(--primary); }
+.project h2, .project h3 { font-family: var(--font-mono); font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; }
+.project .head a::after { content: ""; position: absolute; inset: 0; }
+.project .head a:hover { color: var(--primary); }
 .project .summary { font-size: .875rem; line-height: 1.625; color: var(--muted-foreground); }
 .project .tags { margin-top: auto; padding-top: .5rem; }
 .project .links { position: relative; z-index: 10; display: flex; gap: 1rem; font-family: var(--font-mono); font-size: .75rem; }
