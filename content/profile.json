@@ -64,6 +64,9 @@
     {
       "label": "frameworks & tools",
       "items": [
+        "Claude Code",
+        "Codex",
+        "Kiro",
         "React",
         "Node.js",
         "FastAPI",
@@ -72,10 +75,7 @@
         "Docker",
         "Terraform",
         "PostgreSQL",
-        "MySQL",
-        "Claude Code",
-        "Codex",
-        "Kiro"
+        "MySQL"
       ]
     },
     {
