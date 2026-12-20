@@ -305,6 +305,8 @@ class Site:
         latest_html = (self.h2("latest posts") + f'\n<ul class="posts-mini">{posts}</ul>\n'
                        '<a class="link sm" style="display:inline-block;margin-top:1rem" href="/blog/">→ read more in blog.md</a>'
                        ) if latest else ""
+        courses = "".join(f'<li><span class="code">{e(c["code"])}</span><span>{e(c["name"])}</span></li>'
+                          for c in p["courses"])
         edu = p["education"]
         name = e(p["name"])
         inner = f"""<div class="window-body">
@@ -331,9 +333,9 @@ class Site:
   <h3 class="mono" style="font-weight:600">{e(edu["school"])}</h3>
   <p class="sm" style="margin-top:.25rem">{e(edu["degree"])}</p>
   <p class="sm muted" style="margin-top:.25rem">Honors: {e(edu["honors"])}</p>
-  <p class="mono xs muted" style="margin:1rem 0 .5rem">relevant coursework:</p>
-  {self.tags(edu["coursework"])}
 </div>
+{self.h2("courses")}
+<ul class="courses">{courses}</ul>
 {self.h2("tech stack")}
 <dl class="stack">{stack}</dl>
 <p class="sm muted" style="margin-top:1rem"><span class="mono primary">certs:</span> {e(p["certs"])}</p>
