@@ -72,7 +72,10 @@
         "Docker",
         "Terraform",
         "PostgreSQL",
-        "MySQL"
+        "MySQL",
+        "Claude Code",
+        "Codex",
+        "Kiro"
       ]
     },
     {
