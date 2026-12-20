@@ -267,8 +267,8 @@ class Site:
             f'<li><span class="dash" aria-hidden="true">-</span><span>{e(i)}</span></li>' for i in items) + "</ul>"
 
     @staticmethod
-    def arrow_links(links, cls="link"):
-        return "".join(f'<a href="{l["url"]}"{ext(l["url"])} class="{cls}">→ {e(l["text"])}</a>' for l in links)
+    def arrow_links(links):
+        return "".join(f'<a href="{l["url"]}"{ext(l["url"])} class="link">→ {e(l["text"])}</a>' for l in links)
 
     def filter_bar(self, label, values, target, prefix=""):
         btns = '<button type="button" class="filter" data-filter="all" aria-pressed="true">all</button>' + "".join(

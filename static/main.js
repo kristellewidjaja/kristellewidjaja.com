@@ -22,7 +22,7 @@
     menuBtn.setAttribute('aria-expanded', String(open));
   });
 
-  // ----- typing name on the home page (85ms per character, like the original) -----
+  // ----- typing name on the home page (85ms per character) -----
   document.querySelectorAll('[data-type]').forEach(function (el) {
     var text = el.getAttribute('data-type');
     var out = el.querySelector('.typed');
