@@ -1,3 +1,3 @@
-# personal_website
+# kristellewidjaja.com
 
 My personal website.
